@@ -1,41 +1,80 @@
-// TODO update authorization to handle new scope schema in the api
-
 import axios from 'axios'
 import { call, put, takeLatest } from 'redux-saga/effects'
 
 import { getAccessToken } from '../authorization.sagas'
 
-function getCurrentUserPlaylists (access_token: string) {
+const PLAYLIST_LIMIT = 50
+
+function fetchPlaylistPage(access_token: string, url: string) {
   return axios({
     method: 'GET',
-    url: 'https://api.spotify.com/v1/me/playlists',
+    url,
     headers: {
-      Authorization: `Bearer ${ access_token }`,
-    }
+      Authorization: `Bearer ${access_token}`,
+    },
   })
 }
 
-export function playlistReducer (state = { playlists: [] }, action: Record<string, any>) {
+interface PlaylistState {
+  playlists: any[]
+  loading: boolean
+  total: number | null
+}
+
+const initialState: PlaylistState = {
+  playlists: [],
+  loading: false,
+  total: null,
+}
+
+export function playlistReducer(state = initialState, action: Record<string, any>): PlaylistState {
   switch (action.type) {
-    case 'RECEIVED_PLAYLISTS':
-      return { ...state, playlists: action.playlists }
+    case 'REQUEST_PLAYLISTS':
+      return { ...state, loading: true, playlists: [] }
+    case 'RECEIVED_PLAYLISTS_PAGE':
+      return {
+        ...state,
+        playlists: [...state.playlists, ...action.playlists],
+        total: action.total,
+      }
+    case 'RECEIVED_PLAYLISTS_COMPLETE':
+      return { ...state, loading: false }
+    case 'RECEIVED_PLAYLISTS_FAILED':
+      return { ...state, loading: false }
     default:
       return state
   }
 }
 
-export function * getPlaylists () : (typeof call | typeof put | unknown) {
-  const access_token = yield call(getAccessToken)
+export function* getPlaylists(): Generator<any, void, any> {
+  const access_token: string = yield call(getAccessToken)
+  const baseUrl = `https://api.spotify.com/v1/me/playlists?limit=${PLAYLIST_LIMIT}`
 
   try {
-    const response = yield call(getCurrentUserPlaylists, access_token)
-    const playlists = response.data.items
-    yield put({ type: 'RECEIVED_PLAYLISTS', playlists })
+    let nextUrl: string | null = baseUrl
+
+    while (nextUrl) {
+      const response: any = yield call(fetchPlaylistPage, access_token, nextUrl)
+      const items = response.data.items
+      const next: string | null = response.data.next
+      const total: number = response.data.total
+
+      yield put({
+        type: 'RECEIVED_PLAYLISTS_PAGE',
+        playlists: items,
+        total,
+      })
+
+      nextUrl = next
+    }
+
+    yield put({ type: 'RECEIVED_PLAYLISTS_COMPLETE' })
   } catch (e) {
     console.error(e)
+    yield put({ type: 'RECEIVED_PLAYLISTS_FAILED' })
   }
 }
 
-export default function * () {
+export default function* () {
   yield takeLatest('REQUEST_PLAYLISTS', getPlaylists)
 }

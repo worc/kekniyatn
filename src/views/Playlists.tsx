@@ -1,15 +1,21 @@
 import React, { useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 
-const defaultState = {
-  playlists: [],
+interface PlaylistState {
+  playlists: Array<Record<string, any>>
+  loading: boolean
+  total: number | null
 }
 
-export default function Playlists () {
+interface RootState {
+  playlistReducer: PlaylistState
+}
+
+export default function Playlists() {
   const dispatch = useDispatch()
-  const playlists: Array<Record<string, any>> = useSelector<Record<string, any>>(state => {
-    return state.playlistReducer.playlists
-  }) as unknown as Array<Record<string, any>>
+  const { playlists, loading, total } = useSelector<RootState, PlaylistState>(
+    (state) => state.playlistReducer
+  )
 
   useEffect(() => {
     dispatch({ type: 'REQUEST_PLAYLISTS' })
@@ -18,8 +24,16 @@ export default function Playlists () {
   return (
     <>
       <h1>Playlists</h1>
+      {loading && total !== null && (
+        <p>Loading... {playlists.length} / {total}</p>
+      )}
+      {!loading && total !== null && (
+        <p>{total} playlists</p>
+      )}
       <div style={{ width: '100%' }}>
-        { playlists.map( playlist => <div key={ playlist.id }>{ playlist.name }</div> ) }
+        {playlists.map((playlist) => (
+          <div key={playlist.id}>{playlist.name}</div>
+        ))}
       </div>
     </>
   )
