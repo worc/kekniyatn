@@ -2,13 +2,18 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { BrowserRouter, Switch, Route, Link } from 'react-router-dom'
-import { createGlobalStyle } from 'styled-components'
+import styled, { createGlobalStyle } from 'styled-components'
 
 import store from './store'
 
 import Home from './home'
 import Timeline from './timeline'
-import Playlists from './views/playlists'
+import Playlists from './views/Playlists'
+
+const Navigation = styled.nav`
+  flex-flow: column nowrap;
+  gap: 8px;
+`
 
 const root = ReactDOM.createRoot(document.getElementById('app') as HTMLElement)
 
@@ -28,8 +33,11 @@ root.render(
         <Route path='/playlists' component={Playlists}/>
       </Switch>
       <footer>
-        <Link to='/'>Home</Link>
-        <Link to='/timeline'>Timeline</Link>
+        <Navigation>
+          <Link to='/'>Home</Link>
+          <Link to='/timeline'>Timeline</Link>
+          <Link to='/playlists'>Playlists</Link>
+        </Navigation>
       </footer>
     </BrowserRouter>
   </Provider>
