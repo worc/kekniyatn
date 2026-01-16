@@ -5,6 +5,7 @@ import rootSaga from './root_saga'
 import { accessToken } from "./authorization.reducer"
 import { artistDebug } from "./artist_debug";
 import { playlistReducer } from './sagas/playlist_sagas';
+import { playlistDetailReducer } from './sagas/playlist_detail_sagas';
 
 const sagaMiddleware = createSagaMiddleware()
 
@@ -12,6 +13,7 @@ const rootReducer = combineReducers({
   accessToken,
   artistDebug,
   playlistReducer,
+  playlistDetailReducer,
 })
 
 const store = createStore(

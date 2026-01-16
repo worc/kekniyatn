@@ -9,6 +9,7 @@ import store from './store'
 import Home from './home'
 import Timeline from './timeline'
 import Playlists from './views/Playlists'
+import Playlist from './views/Playlist'
 
 const Navigation = styled.nav`
   flex-flow: column nowrap;
@@ -30,6 +31,7 @@ root.render(
       <Switch>
         <Route exact path='/' component={ Home }/>
         <Route path='/timeline' component={Timeline}/>
+        <Route path='/playlists/:id' component={Playlist}/>
         <Route path='/playlists' component={Playlists}/>
       </Switch>
       <footer>

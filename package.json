@@ -2,7 +2,7 @@
   "name": "kekniyatn",
   "description": "spotify sdk and api sandbox",
   "scripts": {
-    "build": "cross-env NODE_ENV=production webpack",
+    "build": "cross-env NODE_ENV=production webpack --config webpack.client_config.cjs",
     "start": "cross-env NODE_ENV=development webpack-dev-server --hot --config webpack.client_config.cjs",
     "start:auth_server": "node src/server/server.js",
     "storybook": "start-storybook",

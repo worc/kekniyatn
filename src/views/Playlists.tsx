@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 
 interface PlaylistState {
   playlists: Array<Record<string, any>>
@@ -32,7 +33,9 @@ export default function Playlists() {
       )}
       <div style={{ width: '100%' }}>
         {playlists.map((playlist) => (
-          <div key={playlist.id}>{playlist.name}</div>
+          <div key={playlist.id}>
+            <Link to={`/playlists/${playlist.id}`}>{playlist.name}</Link>
+          </div>
         ))}
       </div>
     </>
